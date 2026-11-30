@@ -5,7 +5,7 @@
  * add (and delete) events on any calendar that supports it. Supports per-person
  * calendars with avatars, birthday and holiday calendars, and countdowns.
  *
- * https://github.com/mimikm/Home-Calendar-Card
+ * https://github.com/mimikm/family-dashboard-calendar
  */
 
 const CARD_VERSION = "1.20.3";
@@ -921,7 +921,7 @@ const I18N = {
     o_ys_half: "Halbjahr (dieses und das nächste)", l_type_hide_name: "Nur das Symbol an Terminen (ohne Artname)", l_hide_past_events: "Heutige Termine ausblenden, sobald sie vorbei sind", l_combine_duplicates: "Termine mit demselben Namen nur einmal anzeigen",
     l_allow_add_tasks: "Feld „Aufgabe hinzufügen“ anzeigen",
     l_geocode: "Adressen mit OpenStreetMap suchen", ed_geocode_help: "Waze findet Adressen nicht mehr selbst. Terminorte werden an OpenStreetMap gesendet (kostenlos, ohne Schlüssel), um ihre Koordinaten zu ermitteln.", multi_sel: "Mehrere", added_n: "„{t}“ zu {n} Kalendern hinzugefügt", err_some: "Konnte nicht hinzugefügt werden zu: {c}",
-    ed_backup: "Sichern & Wiederherstellen", ed_backup_sub: "Einstellungen dieser Karte in einer Datei sichern oder wieder laden – vor größeren Änderungen oder um die Karte auf ein anderes Dashboard zu übernehmen.", ed_bk_download: "Sicherung herunterladen", ed_bk_copy: "Kopieren", ed_bk_copied: "Kopiert", ed_bk_restore: "Aus Datei wiederherstellen", ed_bk_confirm: "Aktuelle Einstellungen durch diese Sicherung ersetzen ({d}, {n} Kalender)?", ed_bk_replace: "Ersetzen", ed_bk_done: "Einstellungen wiederhergestellt – zum Übernehmen Speichern drücken.", ed_bk_bad: "Diese Datei ist keine Home-Calendar-Card-Sicherung.",
+    ed_backup: "Sichern & Wiederherstellen", ed_backup_sub: "Einstellungen dieser Karte in einer Datei sichern oder wieder laden – vor größeren Änderungen oder um die Karte auf ein anderes Dashboard zu übernehmen.", ed_bk_download: "Sicherung herunterladen", ed_bk_copy: "Kopieren", ed_bk_copied: "Kopiert", ed_bk_restore: "Aus Datei wiederherstellen", ed_bk_confirm: "Aktuelle Einstellungen durch diese Sicherung ersetzen ({d}, {n} Kalender)?", ed_bk_replace: "Ersetzen", ed_bk_done: "Einstellungen wiederhergestellt – zum Übernehmen Speichern drücken.", ed_bk_bad: "Diese Datei ist keine family-dashboard-calendar-Sicherung.",
     ed_types: "Terminarten", ed_types_sub: "Arten zur Auswahl beim Hinzufügen eines Termins oder für einen ganzen Kalender. Integrierte umbenennen, Symbol ändern oder entfernen – oder eigene hinzufügen.", ed_add_type: "Art hinzufügen", ed_new_type: "Neue Art…", ed_new_type_help: "Seine Termine bekommen Symbol und Stil dieser Art. Später unter Terminarten änderbar.", ed_create_type: "Art erstellen", l_type_name: "Name", l_type_icon: "Symbol", l_type_all_day: "Standardmäßig ganztägig", l_type_countdown: "Countdown-Karte", o_st_normal: "Normal", o_st_banner: "Urlaubsbanner", o_st_birthday: "Geburtstag (wird X)", o_st_anniversary: "Jahrestag (Jahre)", o_st_nameday: "Namenstag", ed_type_style_help: "Ein Kalender mit Urlaub, Geburtstagen, Jahrestagen oder Namenstagen ist keine Person: keine Spalte im Planer.", ed_note2: "Countdowns werden im Code-Editor eingestellt – siehe README.",
     sync: "Kalender jetzt synchronisieren", sync_err: "Kalender konnten nicht synchronisiert werden", l_show_refresh_button: "Aktualisieren-Schaltfläche anzeigen", l_calendar_sync_minutes: "Kalender alle … Minuten synchronisieren (0 = aus)",
     year: "Jahr", l_week_style: "Stil der Wochenansicht", o_ws_list: "Liste", o_ws_timeline: "Zeitleiste (Stunden, wie Outlook)", l_week_hour_start: "Zeitleiste ab (Uhr)", l_week_hour_end: "Zeitleiste bis (Uhr)", l_show_year_view: "Jahresansicht anzeigen", l_year_start: "Jahresansicht beginnt", o_ys_jan: "Im Januar", o_ys_month: "Diesen Monat (nächste 12 Monate)", l_year_view: "In der Jahresansicht anzeigen", ed_year_help: "Ganztägige Termine dieses Kalenders erscheinen in der Jahresansicht. Ist kein Kalender ausgewählt, werden alle angezeigt.",
@@ -2402,7 +2402,7 @@ class HomeCalendarCard extends HTMLElement {
     return cfg;
   }
 
-  static getConfigElement() { return document.createElement("home-calendar-card-editor"); }
+  static getConfigElement() { return document.createElement("family-dashboard-calendar-editor"); }
 
   setConfig(config) {
     if (!config || !Array.isArray(config.calendars) || !config.calendars.length) {
@@ -2478,7 +2478,7 @@ class HomeCalendarCard extends HTMLElement {
       }).filter((t) => t.id)
       : DEFAULT_TYPES.map((t) => ({ ...t }));
     resolveCalTypes();
-    this._storeKey = "home-calendar-card:" + this._calendars.map((c) => c.entity).join(",");
+    this._storeKey = "family-dashboard-calendar:" + this._calendars.map((c) => c.entity).join(",");
     try {
       const saved = JSON.parse(localStorage.getItem(this._storeKey) || "{}");
       this._hidden = new Set(saved.hidden || []);
@@ -2616,7 +2616,7 @@ class HomeCalendarCard extends HTMLElement {
         this._todoLiveSet.add(ent);
         this._setTodoItems(ent, msg.items || [], null);
       }, { type: "todo/item/subscribe", entity_id: ent }).catch((err) => {
-        console.warn("home-calendar-card: live to-do updates unavailable, polling instead", ent, err);
+        console.warn("family-dashboard-calendar: live to-do updates unavailable, polling instead", ent, err);
         this._todoLiveSet.delete(ent);
         this._loadTodos(ent);
       });
@@ -2754,7 +2754,7 @@ class HomeCalendarCard extends HTMLElement {
         return { uid: `cal:${e.uid || ""}:${st.getTime()}`, summary: e.summary || "", due: st, timed: !allDay, upcoming: true, description: e.description || "" };
       }).filter((e) => e.summary && !isNaN(e.due));
     } catch (e) {
-      console.warn("home-calendar-card: could not read todo_calendar", calendar, e);
+      console.warn("family-dashboard-calendar: could not read todo_calendar", calendar, e);
       this._todoCal = [];
     }
     this._renderTodoList();
@@ -3362,13 +3362,13 @@ class HomeCalendarCard extends HTMLElement {
     for (const q of this._geoCandidates(loc)) {
       let r;
       try { r = await this._geoQuery(q); } catch (e) {
-        console.warn(`home-calendar-card: address lookup failed (${e?.message || e}) for "${loc}" – will try again later`);
+        console.warn(`family-dashboard-calendar: address lookup failed (${e?.message || e}) for "${loc}" – will try again later`);
         return null; // network trouble or blocked: don't remember it
       }
       if (r) { c = r; used = q; break; }
     }
-    if (c) console.info(`home-calendar-card: travel – "${loc}"${used !== loc ? ` (as "${used}")` : ""} → ${c}`);
-    else console.warn(`home-calendar-card: travel – OpenStreetMap couldn't find "${loc}" – no travel time for it`);
+    if (c) console.info(`family-dashboard-calendar: travel – "${loc}"${used !== loc ? ` (as "${used}")` : ""} → ${c}`);
+    else console.warn(`family-dashboard-calendar: travel – OpenStreetMap couldn't find "${loc}" – no travel time for it`);
     this._geo[loc] = { c, at: Date.now() };
     const keys = Object.keys(this._geo);
     if (keys.length > 300) keys.sort((a, b) => this._geo[a].at - this._geo[b].at).slice(0, keys.length - 300).forEach((k) => delete this._geo[k]);
@@ -3432,7 +3432,7 @@ class HomeCalendarCard extends HTMLElement {
     const n = (this._events || []).filter((ev) => this._travelEvent(ev)).length;
     if (n !== this._travelLogN) {
       this._travelLogN = n;
-      console.info(`home-calendar-card: travel – ${n} event(s) with a location in the next ${t.hours} h${t.geocode ? " (address lookup on)" : ""}`);
+      console.info(`family-dashboard-calendar: travel – ${n} event(s) with a location in the next ${t.hours} h${t.geocode ? " (address lookup on)" : ""}`);
     }
     if (!todo.length) return;
     this._travelBusy = true;
@@ -3446,10 +3446,10 @@ class HomeCalendarCard extends HTMLElement {
             avoid_toll_roads: t.avoid_toll_roads, avoid_ferries: t.avoid_ferries, avoid_subscription_roads: t.avoid_subscription_roads } });
         const routes = (res?.response?.routes || []).filter((r) => Number(r.duration) > 0);
         const best = routes.sort((a, b) => a.duration - b.duration)[0];
-        if (!best) console.warn(`home-calendar-card: travel – Waze found no route to "${loc}"${dest !== loc ? ` (${dest})` : ""}`);
+        if (!best) console.warn(`family-dashboard-calendar: travel – Waze found no route to "${loc}"${dest !== loc ? ` (${dest})` : ""}`);
         this._travel.set(loc, best ? { min: Number(best.duration), dist: Number(best.distance), at: Date.now() } : { err: true, at: Date.now() });
       } catch (e) {
-        console.warn(`home-calendar-card: travel – Waze error for "${loc}": ${e?.message || e?.code || e}`);
+        console.warn(`family-dashboard-calendar: travel – Waze error for "${loc}": ${e?.message || e?.code || e}`);
         this._travel.set(loc, { err: true, at: Date.now() });
       }
       changed = true;
@@ -3737,7 +3737,7 @@ class HomeCalendarCard extends HTMLElement {
         if (!hit) return null;
         return { name: cd.name || hit.summary, start: hit.start, end: hit.end, icon: cd.icon || this._typeIcon(hit) || undefined, color, fixed, ev: hit, kind: cd.type || this._cdKind(hit) };
       } catch (e) {
-        console.warn("home-calendar-card: countdown failed", cd, e);
+        console.warn("family-dashboard-calendar: countdown failed", cd, e);
         return null;
       }
     }));
@@ -3852,7 +3852,7 @@ class HomeCalendarCard extends HTMLElement {
       this._render();
     }, { type: "weather/subscribe_forecast", entity_id: ent, forecast_type: "daily" })
       .catch((err) => {
-        console.warn("home-calendar-card: daily forecast unavailable for", ent, err);
+        console.warn("family-dashboard-calendar: daily forecast unavailable for", ent, err);
         this._wxSub = null;
       });
   }
@@ -4313,7 +4313,7 @@ class HomeCalendarCard extends HTMLElement {
     };
     const src = cfg.media || cfg.folder;
     if (src && this._hass) {
-      try { await walk(src, 0); } catch (e) { console.warn("home-calendar-card: could not read screensaver photos from", src, e); }
+      try { await walk(src, 0); } catch (e) { console.warn("family-dashboard-calendar: could not read screensaver photos from", src, e); }
     }
     if (cfg.shuffle !== false) {
       for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
@@ -4377,7 +4377,7 @@ class HomeCalendarCard extends HTMLElement {
     if (this._inEditor()) return "card"; // never cover the screen while editing the dashboard
     if (want === "fullscreen") {
       let off = false;
-      try { off = sessionStorage.getItem("home-calendar-card:fs-off") === "1"; } catch (e) { /* ignore */ }
+      try { off = sessionStorage.getItem("family-dashboard-calendar:fs-off") === "1"; } catch (e) { /* ignore */ }
       return off ? "fill" : "fullscreen";
     }
     return "fill";
@@ -5980,11 +5980,11 @@ class HomeCalendarCard extends HTMLElement {
         this._browserFullscreen();
         break;
       case "fs-off":
-        try { sessionStorage.setItem("home-calendar-card:fs-off", "1"); } catch (err) { /* ignore */ }
+        try { sessionStorage.setItem("family-dashboard-calendar:fs-off", "1"); } catch (err) { /* ignore */ }
         this._render();
         break;
       case "fs-on":
-        try { sessionStorage.removeItem("home-calendar-card:fs-off"); } catch (err) { /* ignore */ }
+        try { sessionStorage.removeItem("family-dashboard-calendar:fs-off"); } catch (err) { /* ignore */ }
         this._render();
         break;
       case "more-info":
@@ -7592,7 +7592,7 @@ class HccLayoutDesigner extends HTMLElement {
     this._save(L);
   }
 }
-if (!customElements.get("home-calendar-card-layout")) customElements.define("home-calendar-card-layout", HccLayoutDesigner);
+if (!customElements.get("family-dashboard-calendar-layout")) customElements.define("family-dashboard-calendar-layout", HccLayoutDesigner);
 
 const EDITOR_STYLES = `
 :host { display: block; }
@@ -8016,7 +8016,7 @@ class HomeCalendarCardEditor extends HTMLElement {
       slot.appendChild(tf);
     });
 
-    const lay = document.createElement("home-calendar-card-layout");
+    const lay = document.createElement("family-dashboard-calendar-layout");
     this._layEl = lay;
     this._ldState = this._ldState || { tab: "desktop", sel: null };
     lay.setup({
@@ -8120,7 +8120,7 @@ class HomeCalendarCardEditor extends HTMLElement {
 
   // ---- Backup & restore (1.20.2): the card's settings as a JSON file
   _bkData() {
-    return { card: "home-calendar-card", version: CARD_VERSION, saved: new Date().toISOString(), config: this._config };
+    return { card: "family-dashboard-calendar", version: CARD_VERSION, saved: new Date().toISOString(), config: this._config };
   }
 
   _bkAction(b) {
@@ -8129,7 +8129,7 @@ class HomeCalendarCardEditor extends HTMLElement {
         const blob = new Blob([JSON.stringify(this._bkData(), null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `home-calendar-card-${dayKey(new Date())}.json`;
+        a.download = `family-dashboard-calendar-${dayKey(new Date())}.json`;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         return true;
@@ -8149,7 +8149,7 @@ class HomeCalendarCardEditor extends HTMLElement {
         if (!cfg) return true;
         this._openCals = new Set(); this._openTypes = new Set();
         this._bkMsg = { text: this._t("ed_bk_done") };
-        this._emit({ ...cfg, type: this._config?.type || "custom:home-calendar-card" }, true);
+        this._emit({ ...cfg, type: this._config?.type || "custom:family-dashboard-calendar" }, true);
         return true;
       }
       default: return false;
@@ -8168,9 +8168,9 @@ class HomeCalendarCardEditor extends HTMLElement {
   _bkParse(text) {
     let data;
     try { data = JSON.parse(String(text).replace(/^\uFEFF/, "")); } catch (e) { return null; }
-    const cfg = data && typeof data === "object" && data.card === "home-calendar-card" && data.config ? data.config : data;
+    const cfg = data && typeof data === "object" && data.card === "family-dashboard-calendar" && data.config ? data.config : data;
     if (!cfg || typeof cfg !== "object" || !Array.isArray(cfg.calendars) || !cfg.calendars.length) return null;
-    if (cfg.type && !String(cfg.type).includes("home-calendar-card")) return null;
+    if (cfg.type && !String(cfg.type).includes("family-dashboard-calendar")) return null;
     return { config: cfg, saved: data.saved || null };
   }
 
@@ -8278,23 +8278,23 @@ class HomeCalendarCardEditor extends HTMLElement {
   }
 }
 
-if (!customElements.get("home-calendar-card-editor")) {
-  customElements.define("home-calendar-card-editor", HomeCalendarCardEditor);
+if (!customElements.get("family-dashboard-calendar-editor")) {
+  customElements.define("family-dashboard-calendar-editor", HomeCalendarCardEditor);
 }
 
-if (!customElements.get("home-calendar-card")) {
-  customElements.define("home-calendar-card", HomeCalendarCard);
+if (!customElements.get("family-dashboard-calendar")) {
+  customElements.define("family-dashboard-calendar", HomeCalendarCard);
 }
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === "home-calendar-card")) {
+if (!window.customCards.some((c) => c.type === "family-dashboard-calendar")) {
   window.customCards.push({
-    type: "home-calendar-card",
+    type: "family-dashboard-calendar",
     name: "Home Calendar Card",
     description: "Google / Apple / any HA calendars in Agenda, Week and Month views with weather and add-event support.",
     preview: true,
-    documentationURL: "https://github.com/mimikm/Home-Calendar-Card",
+    documentationURL: "https://github.com/mimikm/family-dashboard-calendar",
   });
 }
-console.info(`%c HOME-CALENDAR-CARD %c v${CARD_VERSION} `,
+console.info(`%c family-dashboard-calendar %c v${CARD_VERSION} `,
   "color:#fff;background:#4285F4;font-weight:700;border-radius:4px 0 0 4px",
   "color:#4285F4;background:#e8f0fe;font-weight:700;border-radius:0 4px 4px 0");
