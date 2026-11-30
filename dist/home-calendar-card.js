@@ -5148,8 +5148,8 @@ class HomeCalendarCard extends HTMLElement {
     const wd = this._fmt({ weekday: "short" });
     const mo = this._fmt({ month: "short" });
     const evHtml = (ev, d) => `<div class="wev ${ev.allDay ? "allday" : ""} ${this._isBday(ev) ? "bday" : ""} ${ev.end <= new Date() ? "past" : ""}" style="--c:${esc(ev.cal.color)}" data-action="open-event" data-id="${ev.id}" title="${esc(ev.summary)}">
-        <div class="t">${esc(this._isBday(ev) ? this._yearlyLabel(ev, true) : this._shortLabel(ev, d))}</div><div class="s">${this._typeIcon(ev) ? `<ha-icon icon="${esc(this._typeIcon(ev))}"></ha-icon>` : ""}${esc(this._plannerTitle(ev))}</div>
-      </div>`;
+          <div class="t">${esc(this._isBday(ev) ? this._yearlyLabel(ev, true) : (this._config.planner_show_end_time ? this._timeLabel(ev, d) : this._shortLabel(ev, d)))}</div><div class="s">${this._typeIcon(ev) ? `<ha-icon icon="${esc(this._typeIcon(ev))}"></ha-icon>` : ""}${esc(this._plannerTitle(ev))}</div>
+        </div>`;
     const { days } = this._range();
     // multi-day bars (#16): a vertical strip down the person's column
     const pBars = cols.map((c) => {
